@@ -5,6 +5,42 @@ Versionen folgen [SemVer](https://semver.org/lang/de/).
 
 ---
 
+## [2.1.1] – 2026-12-31
+
+### Deutsch
+
+**Behoben**
+
+* **Karte: `zone: zone.home` und andere Zonen-Entitäten werden akzeptiert.** Bisher kannte
+  `zone` nur die Schlüsselwörter `auto`, `home`, `oberort`, `unterort`, `seepark` –
+  `zone: zone.home` ergab „Unknown zone“. Jetzt nimmt die Karte auch eine Zonen-Entität
+  (`zone.home`, `zone.schule`, …) und verwendet deren Koordinaten für die Gebietserkennung.
+* **Karte: `zone: home` hat Vorrang vor `street`.** Waren beide gesetzt, bestimmte die Straße
+  das Gebiet – bei geteilten Straßen wie der Ortsstraße kam so das falsche Gebiet (Oberort
+  statt Unterort) heraus. Bei `zone: home` (oder einer Zonen-Entität) entscheidet jetzt die
+  Adresse; `street` gilt nur noch bei `zone: auto`.
+* **Karte: Straßennamen werden unabhängig von der Schreibweise erkannt** (`ortsstraße` →
+  `Ortsstraße`); auch den Hinweis „geteilte Straße“ gibt es jetzt bei jeder Schreibweise.
+
+### English
+
+**Fixed**
+
+* **Card: `zone: zone.home` and other zone entities are accepted.** Previously `zone` only knew
+  the keywords `auto`, `home`, `oberort`, `unterort`, `seepark`, so `zone: zone.home` raised
+  "Unknown zone". The card now also accepts a zone entity (`zone.home`, `zone.schule`, …) and
+  uses its coordinates for the area detection.
+* **Card: `zone: home` takes precedence over `street`.** When both were set, the street
+  decided the area – for shared streets such as the Ortsstraße that produced the wrong area
+  (Oberort instead of Unterort). With `zone: home` (or a zone entity) the address now decides;
+  `street` only applies with `zone: auto`.
+* **Card: street names are matched regardless of case** (`ortsstraße` → `Ortsstraße`); the
+  "shared street" notice now appears for any spelling as well.
+
+[2.1.1]: https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.1.1
+
+---
+
 ## [2.1.0] – 2026-12-31
 
 ### Deutsch

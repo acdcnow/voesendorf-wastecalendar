@@ -179,8 +179,9 @@ function streetIndex(schedule) {
     for (const street of Object.keys(zone.split_streets || {})) names.push(street);
     for (const name of names) {
       const key = normalise(name);
-      if (!index.has(key)) index.set(key, []);
-      if (!index.get(key).includes(slug)) index.get(key).push(slug);
+      if (!index.has(key)) index.set(key, { name, zones: [] });
+      const entry = index.get(key);
+      if (!entry.zones.includes(slug)) entry.zones.push(slug);
     }
   }
   return index;
@@ -259,7 +260,13 @@ class VoesendorfWasteCard extends HTMLElement {
 
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
-    const zone = (config.zone || "auto").toLowerCase();
+    let zone = (config.zone || "auto").trim().toLowerCase();
+    let zoneEntity = null;
+    if (zone.startsWith("zone.")) {
+      // a zone entity such as zone.home supplies the coordinates
+      zoneEntity = zone;
+      zone = "home";
+    }
     if (zone !== "auto" && zone !== "home" && !SCHEDULE.zones[zone]) {
       throw new Error(`Unknown zone "${config.zone}" – valid: auto, home, ${Object.keys(SCHEDULE.zones).join(", ")}`);
     }
@@ -270,14 +277,17 @@ class VoesendorfWasteCard extends HTMLElement {
       show_extras: true,
       ...config,
       zone,
+      zoneEntity,
     };
     this._homeResolved = false;
-    if (config.street) {
-      this._setStreet(config.street, false);
-    } else if (zone === "home") {
+    if (zone === "home") {
+      // the zone entity or the home coordinates decide; a configured street does not
       this._manual = false;
+      this._street = null;
       this._zone = null;
       if (this._hass) this._resolveHomeZone(false);
+    } else if (config.street) {
+      this._setStreet(config.street, false);
     } else if (zone !== "auto") {
       this._manual = false;
       this._zone = zone;
@@ -352,9 +362,9 @@ class VoesendorfWasteCard extends HTMLElement {
   }
 
   _setStreet(street, render = true) {
-    this._street = street;
-    const zones = this._streetsIndex.get(normalise(street)) || [];
-    this._zone = zones[0] || this._zone;
+    const entry = this._streetsIndex.get(normalise(street));
+    this._street = entry ? entry.name : street;
+    this._zone = (entry && entry.zones[0]) || this._zone;
     if (render) {
       this._saveState();
       this._renderedHash = null;
@@ -373,10 +383,11 @@ class VoesendorfWasteCard extends HTMLElement {
   }
 
   _homeCoordinates() {
+    const entityId = this._config?.zoneEntity;
     const config = this._hass?.config;
-    const zoneHome = this._hass?.states?.["zone.home"]?.attributes;
-    const latitude = Number(config?.latitude ?? zoneHome?.latitude);
-    const longitude = Number(config?.longitude ?? zoneHome?.longitude);
+    const zone = this._hass?.states?.[entityId || "zone.home"]?.attributes;
+    const latitude = entityId ? Number(zone?.latitude) : Number(config?.latitude ?? zone?.latitude);
+    const longitude = entityId ? Number(zone?.longitude) : Number(config?.longitude ?? zone?.longitude);
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
     if (latitude === 0 && longitude === 0) return null;
     return { latitude, longitude };

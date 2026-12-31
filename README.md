@@ -4,8 +4,8 @@ Aufbereitete Müllabfuhr-Termine der Marktgemeinde **Vösendorf** (2331, Nieder�
 als ICS-Kalender, JSON-Datensatz und fertige Home-Assistant-Karte mit Terminen,
 Monatsansicht, Straßenauswahl und Zusatzinfos.
 
-**Aktuelle Version:** [v2.1.0](https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.1.0)
-· [Änderungen / Changelog](CHANGELOG.md) · Lovelace-Karte: `voesendorf-waste-card` v2.1.0
+**Aktuelle Version:** [v2.1.1](https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.1.1)
+· [Änderungen / Changelog](CHANGELOG.md) · Lovelace-Karte: `voesendorf-waste-card` v2.1.1
 
 **Offizielle Quelle:** <https://voesendorf.gv.at/buergerservice/muellkalender/>
 (Müllabfuhrplan als PDF, jeweils im Bereich „Downloads“)
@@ -164,9 +164,9 @@ des laufenden Jahres und braucht **keine Integration**. Sie zeigt:
 
    ```yaml
    type: custom:voesendorf-waste-card
-   zone: home              # auto | home | oberort | unterort | seepark
-   street: Marktstraße     # optional: die Straße bestimmt das Gebiet automatisch
+   zone: home              # auto | home | oberort | unterort | seepark – oder z. B. zone.home
    days_ahead: 6
+   # street: Marktstraße   # optional statt zone: die Straße bestimmt das Gebiet (zone: auto)
    ```
 
 Alle Optionen stehen in [`docs/CARD.md`](docs/CARD.md).
@@ -254,7 +254,7 @@ python tools/build_data.py --year 2027              # + Straßenlisten → data/
 python tools/build_ics.py --year 2027               # → *.ics im Repo-Root
 python tools/fetch_street_geometry.py --year 2027   # OpenStreetMap → data/streets.geojson
 python tools/fetch_places.py                        # Standorte → data/places.json + packages/
-python tools/build_card.py --year 2027 --version 2.1.0  # → dist/voesendorf-waste-card.js
+python tools/build_card.py --year 2027 --version 2.1.1  # → dist/voesendorf-waste-card.js
 python tests/test_ics.py                            # ICS-Struktur und Terminzahl
 python tests/test_places.py                         # Standorte und Paket
 python tests/test_upstream_source.py                # Gegenprobe der Upstream-Quelle
@@ -314,5 +314,5 @@ calendar and verified.
   (no Leaflet, no tiles), so nothing can be blocked and nothing can stay empty.
 * **Built-in map card:** `packages/voesendorf_places.yaml` adds 14 located sensors (recycling
   centre, compost campaign, waste island, green-waste containers), see `docs/PLACES.md`.
-* **Version:** v2.1.0 - see [`CHANGELOG.md`](CHANGELOG.md) (German and English).
+* **Version:** v2.1.1 - see [`CHANGELOG.md`](CHANGELOG.md) (German and English).
 * **Which area is mine?** See the street lists above (`Oberort`, `Unterort`, `Seepark`).

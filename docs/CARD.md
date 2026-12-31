@@ -33,8 +33,8 @@ type: custom:voesendorf-waste-card
 | Option | Typ | Standard | Bedeutung |
 | --- | --- | --- | --- |
 | `title` | string | `Abfallkalender Vösendorf` | Überschrift der Karte |
-| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort` oder `seepark` |
-| `street` | string | – | Straßenname; wird `zone: auto` verwendet, leitet die Karte das Gebiet daraus ab |
+| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort`, `seepark` oder eine Zonen-Entität wie `zone.home` |
+| `street` | string | – | Straßenname; mit `zone: auto` leitet die Karte das Gebiet daraus ab (bei `zone: home` bestimmt die Adresse das Gebiet) |
 | `days_ahead` | int | `6` | Zeitfenster für „Nächste Abholungen“ |
 | `show_types` | Liste | `[RM, RM4, Bio]` | Einzelne Abfallarten ausblenden |
 | `show_extras` | bool | `true` | Zusatztermine (ASZ, Sperrmüll, Blumenerde) anzeigen |
@@ -43,10 +43,13 @@ type: custom:voesendorf-waste-card
 (`zone.home`, ersatzweise `hass.config.latitude/longitude`) ab: Die Karte prüft, ob der Punkt
 in einer Siedlungsfläche liegt (Seeparksiedlung, Tröber Siedlung, Benyasiedlung), sonst nimmt
 sie die nächstgelegene Straße (bis 300 m Entfernung). Liegt der Punkt außerhalb von
-Vösendorf, zeigt die Karte die Übersicht aller Gebiete. Über die Auswahlfelder lassen sich
+Vösendorf, zeigt die Karte die Übersicht aller Gebiete. Statt `home` lässt sich auch eine
+beliebige Zonen-Entität angeben (z. B. `zone: zone.home` oder `zone: zone.schule`); die Karte
+verwendet dann deren Koordinaten. Über die Auswahlfelder lassen sich
 jederzeit andere Gebiete, Straßen oder „Alle Bereiche“ anzeigen (z. B. für andere Adressen);
 diese Auswahl wird im Browser gespeichert und hat Vorrang vor der Home-Adresse. Der Eintrag
-„Heimatadresse (Home)“ in der Gebietsauswahl schaltet zurück.
+„Heimatadresse (Home)“ in der Gebietsauswahl schaltet zurück. Straßennamen erkennt die Karte
+unabhängig von der Schreibweise (`ortsstraße` = `Ortsstraße`).
 
 ### Beispiele
 
@@ -137,8 +140,8 @@ type: custom:voesendorf-waste-card
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `title` | string | `Abfallkalender Vösendorf` | heading of the card |
-| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort` or `seepark` |
-| `street` | string | – | street name; with `zone: auto` the card derives the area from it |
+| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort`, `seepark` or a zone entity such as `zone.home` |
+| `street` | string | – | street name; with `zone: auto` the card derives the area from it (with `zone: home` the address decides) |
 | `days_ahead` | int | `6` | time window for "Next collections" |
 | `show_types` | list | `[RM, RM4, Bio]` | hide individual waste types |
 | `show_extras` | bool | `true` | show the extra dates (recycling centre, bulky waste, compost) |
@@ -147,9 +150,12 @@ type: custom:voesendorf-waste-card
 (`zone.home`, falling back to `hass.config.latitude/longitude`): the card checks whether the
 point lies inside a settlement area (Seeparksiedlung, Tröber Siedlung, Benyasiedlung) and
 otherwise uses the nearest street (up to 300 m). If the point is outside Vösendorf, the card
-shows the overview of all areas. The pickers still let you show other areas, streets or
-"All areas" (e.g. for other addresses); that choice is stored in the browser and takes
-precedence over the home address. The "Home address" entry in the area picker switches back.
+shows the overview of all areas. Instead of `home` any zone entity can be given (e.g.
+`zone: zone.home` or `zone: zone.schule`); the card then uses its coordinates. The pickers
+still let you show other areas, streets or "All areas" (e.g. for other addresses); that
+choice is stored in the browser and takes precedence over the home address. The "Home
+address" entry in the area picker switches back. Street names are matched regardless of
+case (`ortsstraße` = `Ortsstraße`).
 
 ### Examples
 
@@ -164,6 +170,10 @@ days_ahead: 3
 # Area from the Home Assistant home address
 type: custom:voesendorf-waste-card
 zone: home
+
+# The coordinates of another zone entity (zone.home works as well)
+type: custom:voesendorf-waste-card
+zone: zone.schule
 
 # Give a street – the area is detected automatically
 type: custom:voesendorf-waste-card
