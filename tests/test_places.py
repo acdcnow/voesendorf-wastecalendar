@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PLACES = ROOT / "data" / "places.json"
 PACKAGE = ROOT / "packages" / "voesendorf_places.yaml"
-SCHEDULE = ROOT / "data" / "voesendorf_waste_2026.json"
+SCHEDULE = ROOT / "data" / "voesendorf_waste_2027.json"
 
 # Rough box around Vösendorf, deliberately tighter than the neighbours.
 BOX = {"south": 48.10, "north": 48.15, "west": 16.29, "east": 16.37}
@@ -30,7 +30,7 @@ STATES = {"Gemeindegebiet", "Oberort", "Unterort", "Seepark"}
 # the Karglhaus is in no address list, "Seepark/Spitz" has no mappable point and the
 # Benyasiedlung container has no location yet. "Badgasse" is the Bachgasse (typo in
 # the PDF) and is therefore matched through its real name.
-UNRESOLVED = {"Seepark", "Neuer Standort folgt 2026"}
+UNRESOLVED = {"Seepark", "Neuer Standort folgt 2027"}
 
 problems: list[str] = []
 

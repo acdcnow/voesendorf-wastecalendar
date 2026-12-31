@@ -53,35 +53,43 @@ def main() -> int:
     sys.path.insert(0, str(ROOT / "waste_collection_schedule" / "source"))
     import voesendorf_at  # noqa: PLC0415
 
-    verified = json.loads(
-        (ROOT / "data/voesendorf_waste_2026.json").read_text(encoding="utf-8"))
+    data_files = sorted((ROOT / "data").glob("voesendorf_waste_*.json"))
+    if not data_files:
+        print("no data/voesendorf_waste_*.json files found")
+        return 1
 
     problems: list[str] = []
-    for zone_slug in ("oberort", "unterort", "seepark"):
-        source = voesendorf_at.Source(zone_slug, 2026)
-        source._fetch_year = staticmethod(lambda year: verified)  # noqa: SLF001
-        entries = source.fetch()
+    for data_file in data_files:
+        verified = json.loads(data_file.read_text(encoding="utf-8"))
+        year = verified["year"]
+        for zone_slug in ("oberort", "unterort", "seepark"):
+            source = voesendorf_at.Source(zone_slug, year)
+            source._fetch_year = staticmethod(  # noqa: SLF001
+                lambda year, payload=verified: payload)
+            entries = source.fetch()
 
-        collected: dict[str, set[str]] = {}
-        for entry in entries:
-            collected.setdefault(entry.type, set()).add(entry.date.isoformat())
+            collected: dict[str, set[str]] = {}
+            for entry in entries:
+                collected.setdefault(entry.type, set()).add(entry.date.isoformat())
 
-        print(f"=== {zone_slug} ===")
-        for waste, name in WASTE_LABELS:
-            expected = set(verified["zones"][zone_slug]["dates"][waste])
-            actual = collected.get(name, set())
-            missing, extra = sorted(expected - actual), sorted(actual - expected)
-            status = "OK  " if not missing and not extra else "FAIL"
-            print(f"  {status} {name:22} parsed={len(actual):2} expected={len(expected):2}"
-                  f" missing={missing} extra={extra}")
-            if missing or extra:
-                problems.append(f"{zone_slug}/{waste}: missing={missing} extra={extra}")
+            print(f"=== {year} {zone_slug} ===")
+            for waste, name in WASTE_LABELS:
+                expected = set(verified["zones"][zone_slug]["dates"][waste])
+                actual = collected.get(name, set())
+                missing, extra = sorted(expected - actual), sorted(actual - expected)
+                status = "OK  " if not missing and not extra else "FAIL"
+                print(f"  {status} {name:22} parsed={len(actual):2} expected={len(expected):2}"
+                      f" missing={missing} extra={extra}")
+                if missing or extra:
+                    problems.append(
+                        f"{year}/{zone_slug}/{waste}: missing={missing} extra={extra}")
 
-        expected_total = sum(
-            len(dates) for dates in verified["zones"][zone_slug]["dates"].values())
-        if len(entries) != expected_total:
-            problems.append(
-                f"{zone_slug}: {len(entries)} collection entries, expected {expected_total}")
+            expected_total = sum(
+                len(dates) for dates in verified["zones"][zone_slug]["dates"].values())
+            if len(entries) != expected_total:
+                problems.append(
+                    f"{year}/{zone_slug}: {len(entries)} collection entries, "
+                    f"expected {expected_total}")
 
     try:
         voesendorf_at.Source("does-not-exist")

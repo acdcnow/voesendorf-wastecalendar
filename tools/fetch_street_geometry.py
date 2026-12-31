@@ -11,7 +11,7 @@ Schönbrunner Allee. The split point is the address of the Pizzeria Fontana
 (Ortsstraße 71 = 48.124724/16.328245 from OSM). Both streets are cut there, and each
 half is assigned to the area on its side.
 
-Usage:  python tools/fetch_street_geometry.py [--year 2026]
+Usage:  python tools/fetch_street_geometry.py [--year 2027]
 """
 
 from __future__ import annotations
@@ -125,7 +125,7 @@ def axis_of(points) -> tuple[float, float]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--year", type=int, default=2027)
     ap.add_argument("--data", type=pathlib.Path, default=None)
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("data/streets.geojson"))
     ap.add_argument("--cache-dir", type=pathlib.Path, default=pathlib.Path("build"))
@@ -218,7 +218,7 @@ def main() -> int:
             properties["street"] = "Benyasiedlung"
             properties["shared"] = True
             properties["note"] = ("Gemeinde-Website: Anton-Benya-Straße gehört zu Oberort. "
-                                 "Der Kalender 2026 nennt die Benyasiedlung auf der "
+                                 "Der Kalender 2027 nennt die Benyasiedlung auf der "
                                  "Seepark-Seite (dort wegen der Müllinseln).")
         features.append({
             "type": "Feature",

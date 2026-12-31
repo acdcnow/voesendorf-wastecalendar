@@ -5,6 +5,75 @@ Versionen folgen [SemVer](https://semver.org/lang/de/).
 
 ---
 
+## [2.1.0] – 2026-12-31
+
+### Deutsch
+
+**Neu**
+
+* **Termine 2027** aus dem amtlichen Müllabfuhrplan (`Muellkalender-2027_web.pdf`): neuer
+  Datensatz `data/voesendorf_waste_2027.json`, neue ICS-Kalender
+  `Abfallkalender_Voesendorf_<Gebiet>_2027.ics` und eine mit den 2027-Terminen gebaute
+  Lovelace-Karte. Die 2026-Dateien bleiben im Repository.
+* **Lovelace-Karte: Abfuhrgebiet aus der Home-Adresse.** Mit `zone: home` ermittelt die Karte
+  das Gebiet aus den Koordinaten von `zone.home` (ersatzweise
+  `hass.config.latitude/longitude`) anhand der eingebetteten Straßengeometrien
+  (`data/streets.geojson`: Siedlungsflächen und nächstgelegene Straße, bis 300 m Entfernung).
+  Andere Gebiete, Straßen oder „Alle Bereiche“ lassen sich weiter in den Auswahlfeldern
+  wählen; die Auswahl wird gespeichert und hat Vorrang vor der Home-Adresse. Der neue
+  Eintrag „Heimatadresse (Home)“ in der Gebietsauswahl schaltet zurück auf die Home-Adresse.
+* **Jahresplatzhalter in der ICS-Quelle:** Die Beispiele in README und `tools/build_ics.py`
+  verwenden jetzt `..._{%Y}.ics` (unterstützt von `waste_collection_schedule` ab 3.0.0),
+  damit der Jahreswechsel ohne Änderung der Konfiguration funktioniert.
+
+**Geändert**
+
+* `tools/parse_calendar_pdf.py`: 2027-PDF-URL, `--year 2027` und `NO_COLLECTION_DAYS`
+  (die Prüfung akzeptiert Verschiebungen auch an Tagen ohne Abholung wie Allerseelen).
+* `tools/build_data.py`: Feiertage und Tage ohne Abholung 2027, ASZ-Schließtage,
+  Blumenerde-Aktion 2027 (17. April und 22. Mai, Ersatztermine 24. April und 29. Mai) sowie
+  „Neuer Standort folgt 2027“.
+* `tools/build_card.py`: bettet zusätzlich die Straßengeometrie für die Home-Adresserkennung ein.
+* `tools/fetch_street_geometry.py`: auf 2027 aktualisiert, `data/streets.geojson` neu geladen.
+* Tests: `tests/test_ics.py`, `tests/test_places.py` (2027-Datensatz) und
+  `tests/test_upstream_source.py` (prüft alle Datenjahre); `TEST_CASES` in `voesendorf_at.py`
+  um 2027 ergänzt.
+
+### English
+
+**New**
+
+* **2027 dates** from the official waste calendar PDF (`Muellkalender-2027_web.pdf`): new
+  data set `data/voesendorf_waste_2027.json`, new ICS calendars
+  `Abfallkalender_Voesendorf_<area>_2027.ics` and a Lovelace card built with the 2027 dates.
+  The 2026 files stay in the repository.
+* **Lovelace card: collection area from the home address.** With `zone: home` the card derives
+  the area from the `zone.home` coordinates (falling back to
+  `hass.config.latitude/longitude`) using the bundled street geometry (`data/streets.geojson`:
+  settlement areas and nearest street, up to 300 m). Other areas, streets or "All areas" can
+  still be chosen in the pickers; that choice is stored and takes precedence over the home
+  address. The new "Home address" entry in the area picker switches back to the home address.
+* **Year placeholder in the ICS source:** the examples in README and `tools/build_ics.py` now
+  use `..._{%Y}.ics` (supported by `waste_collection_schedule` 3.0.0+), so the year changes
+  without editing the configuration.
+
+**Changed**
+
+* `tools/parse_calendar_pdf.py`: 2027 PDF URL, `--year 2027` and `NO_COLLECTION_DAYS`
+  (the validation accepts shifts next to non-collection days such as Allerseelen as well).
+* `tools/build_data.py`: 2027 holidays and non-collection days, recycling centre closures,
+  2027 compost campaign (17 April and 22 May, replacement dates 24 April and 29 May) and
+  "Neuer Standort folgt 2027".
+* `tools/build_card.py`: also inlines the street geometry for the home address detection.
+* `tools/fetch_street_geometry.py`: updated to 2027, `data/streets.geojson` re-fetched.
+* Tests: `tests/test_ics.py`, `tests/test_places.py` (2027 data set) and
+  `tests/test_upstream_source.py` (checks all data years); `TEST_CASES` in `voesendorf_at.py`
+  extended with 2027.
+
+[2.1.0]: https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.1.0
+
+---
+
 ## [2.0.1] – 2026-10-09
 
 ### Deutsch

@@ -1,15 +1,17 @@
 # Vösendorf Abfallkalender – Karte
 
 Eigenständige Lovelace-Karte für den Müllabfuhrkalender der Marktgemeinde Vösendorf
-(2331, Niederösterreich), **Version 2.0.1**. Enthält die Termine 2026, einen kompakten
+(2331, Niederösterreich), **Version 2.1.0**. Enthält die Termine 2027, einen kompakten
 Monatskalender (nur der aktuelle Monat, durchblätterbar) in den Farben des amtlichen PDFs
 sowie Container, Hinweise und Zusatztermine in einem Popup. Straßensuche und
-Gebietszuordnung bleiben. **Ohne** zusätzliche Integration, **ohne Karte** und **ohne
-externe Anfrage** – die Karte wurde in 2.0.0 entfernt.
+Gebietszuordnung bleiben. Mit `zone: home` leitet die Karte das Abfuhrgebiet aus der
+Home-Assistant-Home-Adresse (`zone.home`) ab; andere Gebiete bleiben wählbar.
+**Ohne** zusätzliche Integration, **ohne Karte** und **ohne externe Anfrage** – die Karte
+wurde in 2.0.0 entfernt.
 
 ```yaml
 type: custom:voesendorf-waste-card
-zone: oberort        # oder auto / unterort / seepark
+zone: home           # oder auto / oberort / unterort / seepark
 street: Marktstraße  # optional, erkennt das Gebiet automatisch
 days_ahead: 6
 ```
@@ -25,15 +27,17 @@ Kartenkarte liegen ebenfalls im Repository – siehe `README.md` und `CHANGELOG.
 ## English
 
 Standalone Lovelace card for the waste collection calendar of the municipality of Vösendorf
-(2331, Lower Austria), **version 2.0.1**. It contains the 2026 dates, a compact month
+(2331, Lower Austria), **version 2.1.0**. It contains the 2027 dates, a compact month
 calendar (the current month only, pageable) in the colours of the official PDF, plus
 containers, notes and extra dates in a popup. Street search and area detection remain.
+With `zone: home` the card derives the collection area from the Home Assistant home address
+(`zone.home`); other areas remain selectable.
 **No** additional integration, **no map** and **no external request** – the map was removed
 in 2.0.0.
 
 ```yaml
 type: custom:voesendorf-waste-card
-zone: oberort        # or auto / unterort / seepark
+zone: home           # or auto / oberort / unterort / seepark
 street: Marktstraße  # optional, detects the area automatically
 days_ahead: 6
 ```

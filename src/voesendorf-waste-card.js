@@ -6,20 +6,24 @@
  *
  * Features
  *   - pick your street, the card derives your collection area ("Abfuhrgebiet")
+ *   - or let it derive the area from the Home Assistant home coordinates
  *   - next collections with "tomorrow"/"in 3 days" hints
  *   - single-month calendar, colour coded like the official PDF
  *   - containers, notes and the extra dates in a dialog
  *   - works without an integration and without a single network request: the
- *     calendar data is bundled in this file - there is no map and no Leaflet
+ *     calendar data and the street geometry are bundled in this file - there
+ *     is no map and no Leaflet
  *
  * The card is generated from src/ + data/ by tools/build_card.py - the
- * placeholder below is replaced with the real data at build time.
+ * placeholders below are replaced with the real data at build time.
  *
  * Licence: GNU General Public License v3.0 (see LICENSE).
  */
 
 const VERSION = "__VERSION__";
 const SCHEDULE = __SCHEDULE_DATA__;
+const STREETS_GEO = __STREETS_DATA__;
+const HOME_MAX_METRES = 300;   // beyond this the home position is not in Vösendorf
 
 const CARD_TYPE = "voesendorf-waste-card";
 const STORAGE_KEY = "voesendorf-waste-card";
@@ -56,6 +60,8 @@ const STRINGS = {
     street: "Straße",
     chooseStreet: "Straße wählen …",
     allAreas: "Alle Bereiche",
+    zoneHome: "Heimatadresse (Home)",
+    homeDetected: "aus Home-Adresse",
     details: "Details & Zusatztermine",
     monthPrev: "Voriger Monat",
     monthNext: "Nächster Monat",
@@ -69,7 +75,7 @@ const STRINGS = {
     notes: "Hinweise",
     source: "Quelle",
     warningShared: "Diese Straße wird von zwei Abfuhrgebieten geteilt – bitte Termin mit der Gemeinde prüfen.",
-    warningBeny: "Die Benyasiedlung wird im Kalender 2026 auf der Seepark-Seite geführt, die Gemeinde-Website nennt die Anton-Benya-Straße unter Oberort.",
+    warningBeny: "Die Benyasiedlung wird im Kalender {year} auf der Seepark-Seite geführt, die Gemeinde-Website nennt die Anton-Benya-Straße unter Oberort.",
     settings: "Einstellungen",
     hideSettings: "Einstellungen ausblenden",
     showExtras: "Zusatztermine (ASZ, Sperrmüll, Blumenerde)",
@@ -91,6 +97,8 @@ const STRINGS = {
     street: "Street",
     chooseStreet: "Choose your street …",
     allAreas: "All areas",
+    zoneHome: "Home address",
+    homeDetected: "from home address",
     details: "Details & extra dates",
     monthPrev: "Previous month",
     monthNext: "Next month",
@@ -104,7 +112,7 @@ const STRINGS = {
     notes: "Notes",
     source: "Source",
     warningShared: "This street is shared by two collection areas – please double-check with the municipality.",
-    warningBeny: "In the 2026 calendar the Benyasiedlung is listed on the Seepark page, while the municipality website lists Anton-Benya-Straße under Oberort.",
+    warningBeny: "In the {year} calendar the Benyasiedlung is listed on the Seepark page, while the municipality website lists Anton-Benya-Straße under Oberort.",
     settings: "Settings",
     hideSettings: "Hide settings",
     showExtras: "Additional dates (recycling centre, bulky waste, compost)",
@@ -178,6 +186,53 @@ function streetIndex(schedule) {
   return index;
 }
 
+/* ------------------------------------------------- home zone detection */
+
+function pointInPolygon(lon, lat, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if ((yi > lat) !== (yj > lat) &&
+        lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function segmentDistanceMetres(lat, lon, a, b) {
+  const kx = Math.cos((lat * Math.PI) / 180) * 111320;
+  const ax = (a[0] - lon) * kx, ay = (a[1] - lat) * 110540;
+  const bx = (b[0] - lon) * kx, by = (b[1] - lat) * 110540;
+  const dx = bx - ax, dy = by - ay;
+  const lengthSq = dx * dx + dy * dy;
+  const t = lengthSq ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSq)) : 0;
+  return Math.hypot(ax + t * dx, ay + t * dy);
+}
+
+/** Collection area for a position, derived from the bundled street geometry. */
+function zoneFromPosition(lat, lon) {
+  if (!STREETS_GEO || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  let best = null;
+  let bestDistance = Infinity;
+  for (const [slug, geometry] of Object.entries(STREETS_GEO)) {
+    for (const ring of geometry.areas || []) {
+      if (pointInPolygon(lon, lat, ring)) return slug;
+    }
+    for (const line of geometry.lines || []) {
+      for (let i = 0; i < line.length - 1; i += 1) {
+        const distance = segmentDistanceMetres(lat, lon, line[i], line[i + 1]);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = slug;
+        }
+      }
+    }
+  }
+  return bestDistance <= HOME_MAX_METRES ? best : null;
+}
+
 /* ------------------------------------------------------------------- card */
 
 class VoesendorfWasteCard extends HTMLElement {
@@ -188,6 +243,9 @@ class VoesendorfWasteCard extends HTMLElement {
     this._hass = null;
     this._zone = null;
     this._street = null;
+    this._homeZone = null;      // collection area from the HA home coordinates
+    this._homeResolved = false;
+    this._manual = false;       // the user picked a street/area in the pickers
     this._monthOffset = 0;      // 0 = current month, the card only shows one
     this._detailsOpen = false;  // the details dialog survives a re-render
     this._renderedHash = null;
@@ -202,8 +260,8 @@ class VoesendorfWasteCard extends HTMLElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     const zone = (config.zone || "auto").toLowerCase();
-    if (zone !== "auto" && !SCHEDULE.zones[zone]) {
-      throw new Error(`Unknown zone "${config.zone}" – valid: auto, ${Object.keys(SCHEDULE.zones).join(", ")}`);
+    if (zone !== "auto" && zone !== "home" && !SCHEDULE.zones[zone]) {
+      throw new Error(`Unknown zone "${config.zone}" – valid: auto, home, ${Object.keys(SCHEDULE.zones).join(", ")}`);
     }
     this._config = {
       title: "Abfallkalender Vösendorf",
@@ -213,9 +271,17 @@ class VoesendorfWasteCard extends HTMLElement {
       ...config,
       zone,
     };
-    if (config.street) this._setStreet(config.street, false);
-    else this._zone = zone === "auto" ? this._zone : zone;
-    if (!this._zone && zone !== "auto") this._zone = zone;
+    this._homeResolved = false;
+    if (config.street) {
+      this._setStreet(config.street, false);
+    } else if (zone === "home") {
+      this._manual = false;
+      this._zone = null;
+      if (this._hass) this._resolveHomeZone(false);
+    } else if (zone !== "auto") {
+      this._manual = false;
+      this._zone = zone;
+    }
     this._renderedHash = null;
     this._render();
   }
@@ -227,6 +293,9 @@ class VoesendorfWasteCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    if (this._config?.zone === "home" && !this._homeResolved) {
+      this._resolveHomeZone(false);
+    }
     const today = iso(new Date());
     if (first || this._today !== today) {
       this._today = today;
@@ -276,7 +345,7 @@ class VoesendorfWasteCard extends HTMLElement {
   _saveState() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(
-        { zone: this._zone, street: this._street }));
+        { zone: this._zone, street: this._street, manual: this._manual }));
     } catch (error) {
       /* private mode – ignore */
     }
@@ -293,8 +362,34 @@ class VoesendorfWasteCard extends HTMLElement {
     }
   }
 
-  _setZone(slug, render = true) {
+  _setZone(slug, render = true, manual = true) {
     this._zone = slug;
+    this._manual = manual;
+    if (render) {
+      this._saveState();
+      this._renderedHash = null;
+      this._render();
+    }
+  }
+
+  _homeCoordinates() {
+    const config = this._hass?.config;
+    const zoneHome = this._hass?.states?.["zone.home"]?.attributes;
+    const latitude = Number(config?.latitude ?? zoneHome?.latitude);
+    const longitude = Number(config?.longitude ?? zoneHome?.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+    if (latitude === 0 && longitude === 0) return null;
+    return { latitude, longitude };
+  }
+
+  /** Derive the collection area from the Home Assistant home coordinates. */
+  _resolveHomeZone(render = true) {
+    const position = this._homeCoordinates();
+    this._homeZone = position
+      ? zoneFromPosition(position.latitude, position.longitude)
+      : null;
+    this._homeResolved = true;
+    if (!this._manual) this._zone = this._homeZone;
     if (render) {
       this._saveState();
       this._renderedHash = null;
@@ -340,9 +435,10 @@ class VoesendorfWasteCard extends HTMLElement {
   /* -------------------------------------------------------------- render */
 
   _hash() {
-    return JSON.stringify([this._zone, this._street, this._lang, this._today,
-                           this._config.show_extras, this._monthOffset,
-                           this._showSettings, this._config.show_types]);
+    return JSON.stringify([this._zone, this._street, this._manual, this._homeZone,
+                           this._lang, this._today, this._config.show_extras,
+                           this._monthOffset, this._showSettings,
+                           this._config.show_types]);
   }
 
   _render() {
@@ -370,7 +466,15 @@ class VoesendorfWasteCard extends HTMLElement {
     if (this._restored) return;
     this._restored = true;
     const saved = this._readState();
-    if (!this._zone && !this._street) {
+    if (this._config?.zone === "home") {
+      // a manual pick from the pickers (another address) wins over the home area
+      if (saved?.manual) {
+        this._manual = true;
+        if (saved.street) this._setStreet(saved.street, false);
+        else if (saved.zone && SCHEDULE.zones[saved.zone]) this._zone = saved.zone;
+        else this._zone = null;
+      }
+    } else if (!this._zone && !this._street) {
       if (saved?.street) this._setStreet(saved.street, false);
       else if (saved?.zone && SCHEDULE.zones[saved.zone]) this._zone = saved.zone;
     }
@@ -462,8 +566,12 @@ class VoesendorfWasteCard extends HTMLElement {
 
   _header(zone, actions = "") {
     const title = this._config.title || "Abfallkalender Vösendorf";
+    const homeDerived = this._config.zone === "home" && !this._manual &&
+      !this._street && Boolean(this._homeZone);
     const subtitle = zone
-      ? `${this._t("area")}: <strong>${zone.name}</strong>${this._street ? ` – ${this._street}` : ""}`
+      ? `${this._t("area")}: <strong>${zone.name}</strong>${
+          this._street ? ` – ${this._street}`
+            : homeDerived ? ` <span class="muted">(${this._t("homeDetected")})</span>` : ""}`
       : `${SCHEDULE.municipality.split(",")[0]} · ${SCHEDULE.year}`;
     const intervals = zone
       ? TYPE_ORDER.filter((type) => this._config.show_types.includes(type))
@@ -495,6 +603,12 @@ class VoesendorfWasteCard extends HTMLElement {
         .join("");
       return `<optgroup label="${info.name}">${options}</optgroup>`;
     }).join("");
+    const homeAvailable = Boolean(this._homeCoordinates());
+    const homeSelected = this._config?.zone === "home" && !this._manual && !this._street &&
+      Boolean(this._homeZone) && this._zone === this._homeZone;
+    const homeOption = homeAvailable
+      ? `<option value="home"${homeSelected ? " selected" : ""}>${this._t("zoneHome")}</option>`
+      : "";
     return `
       <div class="row" style="margin-top:12px">
         <label class="grow">
@@ -508,8 +622,9 @@ class VoesendorfWasteCard extends HTMLElement {
           <span class="muted">${this._t("area")}</span>
           <select id="zone" style="width:100%">
             <option value="">${this._t("allAreas")}</option>
+            ${homeOption}
             ${Object.entries(SCHEDULE.zones).map(([slug, info]) =>
-              `<option value="${slug}"${this._zone === slug ? " selected" : ""}>${info.name}</option>`).join("")}
+              `<option value="${slug}"${!homeSelected && this._zone === slug ? " selected" : ""}>${info.name}</option>`).join("")}
           </select>
         </label>
       </div>`;
@@ -573,7 +688,7 @@ class VoesendorfWasteCard extends HTMLElement {
     return `<div class="card">
       ${this._header({ ...zone, weekday: zone.weekday }, detailsButton)}
       ${ambiguous ? `<div class="notice">${this._t("warningShared")}</div>` : ""}
-      ${benya ? `<div class="notice">${this._t("warningBeny")}</div>` : ""}
+      ${benya ? `<div class="notice">${this._t("warningBeny", { year: SCHEDULE.year })}</div>` : ""}
       <h3>${this._t("next")}</h3>
       <div class="next">${nextHtml}</div>
       <div class="legend">${intervals}</div>
@@ -700,7 +815,9 @@ class VoesendorfWasteCard extends HTMLElement {
     if (street) {
       street.addEventListener("change", (event) => {
         const value = event.target.value;
+        this._manual = true;
         if (!value) {
+          this._street = null;
           this._setZone("", true);
           return;
         }
@@ -714,7 +831,17 @@ class VoesendorfWasteCard extends HTMLElement {
     }
     const zone = this.shadowRoot.getElementById("zone");
     if (zone) {
-      zone.addEventListener("change", (event) => this._setZone(event.target.value, true));
+      zone.addEventListener("change", (event) => {
+        const value = event.target.value;
+        if (value === "home") {
+          this._street = null;
+          this._manual = false;
+          this._resolveHomeZone(true);
+          return;
+        }
+        this._street = null;
+        this._setZone(value, true);
+      });
     }
     this.shadowRoot.querySelectorAll("[data-zone]").forEach((element) => {
       element.addEventListener("click", () => this._setZone(element.dataset.zone, true));

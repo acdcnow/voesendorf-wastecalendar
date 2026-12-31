@@ -80,6 +80,9 @@ TEST_CASES = {
     "Oberort_2026": {"zone": "oberort", "year": 2026},
     "Unterort_2026": {"zone": "unterort", "year": 2026},
     "Seepark_2026": {"zone": "seepark", "year": 2026},
+    "Oberort_2027": {"zone": "oberort", "year": 2027},
+    "Unterort_2027": {"zone": "unterort", "year": 2027},
+    "Seepark_2027": {"zone": "seepark", "year": 2027},
 }
 
 

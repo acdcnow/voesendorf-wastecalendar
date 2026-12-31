@@ -11,7 +11,7 @@ Where the information comes from
                             area (the city page still only knows Oberort/Unterort,
                             the PDF only says "Seepark komplett")
 
-Usage:  python tools/build_data.py [--year 2026] [--schedule build/schedule.json]
+Usage:  python tools/build_data.py [--year 2027] [--schedule build/schedule.json]
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ ZONE_INFO = {
             {"container": "Grünschnittcontainer", "places": ["Seepark/Spitz"]},
             {"container": "Müllinseln", "places": ["Benyasiedlung"]},
             {"container": "Grünschnittcontainer Benyasiedlung",
-             "places": ["Neuer Standort folgt 2026"]},
+             "places": ["Neuer Standort folgt 2027"]},
         ],
         "notes": [
             "Die Gemeinde-Website nennt das Seepark-Viertel noch nicht; dort ist die "
@@ -110,29 +110,29 @@ WASTE_TYPES = {
 }
 
 HOLIDAY_NAMES = {
-    "2026-01-01": "Neujahr",
-    "2026-01-06": "Heilige Drei Könige",
-    "2026-04-03": "Karfreitag",
-    "2026-04-06": "Ostermontag",
-    "2026-05-01": "Staatsfeiertag",
-    "2026-05-14": "Christi Himmelfahrt",
-    "2026-05-25": "Pfingstmontag",
-    "2026-06-04": "Fronleichnam",
-    "2026-10-26": "Nationalfeiertag",
-    "2026-11-01": "Allerheiligen",
-    "2026-12-08": "Mariä Empfängnis",
-    "2026-12-25": "Christtag",
-    "2026-12-26": "Stefanitag",
+    "2027-01-01": "Neujahr",
+    "2027-01-06": "Heilige Drei Könige",
+    "2027-03-26": "Karfreitag",
+    "2027-03-29": "Ostermontag",
+    "2027-05-01": "Staatsfeiertag",
+    "2027-05-06": "Christi Himmelfahrt",
+    "2027-05-17": "Pfingstmontag",
+    "2027-05-27": "Fronleichnam",
+    "2027-10-26": "Nationalfeiertag",
+    "2027-11-01": "Allerheiligen",
+    "2027-12-08": "Mariä Empfängnis",
+    "2027-12-25": "Christtag",
+    "2027-12-26": "Stefanitag",
 }
 
 # days on which the municipality calendar is printed in red but which are not
 # statutory holidays (the recycling centre is closed on those days)
 NO_COLLECTION_HINTS = {
-    "2026-02-17": "Faschingsdienstag",
-    "2026-11-02": "Allerseelen",
-    "2026-11-15": "Leopolditag",
-    "2026-12-24": "Heiliger Abend",
-    "2026-12-31": "Silvester",
+    "2027-02-09": "Faschingsdienstag",
+    "2027-11-02": "Allerseelen",
+    "2027-11-15": "Leopolditag",
+    "2027-12-24": "Heiliger Abend",
+    "2027-12-31": "Silvester",
 }
 
 ASZ = {
@@ -145,12 +145,12 @@ ASZ = {
     "note": "Letzte Einfahrt 15 Minuten vor Betriebsschluss. Ohne Entsorgungskarte und "
             "nur für Vösendorfer Haushalte.",
     "closed": [
-        {"date": "2026-02-17", "label": "Faschingsdienstag"},
-        {"date": "2026-04-03", "label": "Karfreitag"},
-        {"date": "2026-11-02", "label": "Allerseelen"},
-        {"date": "2026-11-15", "label": "Leopolditag"},
-        {"date": "2026-12-24", "label": "Heiliger Abend"},
-        {"date": "2026-12-31", "label": "Silvester"},
+        {"date": "2027-02-09", "label": "Faschingsdienstag"},
+        {"date": "2027-03-26", "label": "Karfreitag"},
+        {"date": "2027-11-02", "label": "Allerseelen"},
+        {"date": "2027-11-15", "label": "Leopolditag"},
+        {"date": "2027-12-24", "label": "Heiliger Abend"},
+        {"date": "2027-12-31", "label": "Silvester"},
     ],
     "closed_note": "und an allen gesetzlichen Feiertagen",
 }
@@ -164,15 +164,15 @@ SPERRMUELL = {
 }
 
 BLUMENERDE = {
-    "name": "Blumenerde-Aktion 2026",
+    "name": "Blumenerde-Aktion 2027",
     "events": [
-        {"date": "2026-04-11", "time": "10:00 - 13:00",
+        {"date": "2027-04-17", "time": "10:00 - 13:00",
          "place": "Feuerwehrhaus, Karglhaus, Benyasiedlung"},
-        {"date": "2026-05-09", "time": "10:00 - 13:00",
+        {"date": "2027-05-22", "time": "10:00 - 13:00",
          "place": "Feuerwehrhaus, Karglhaus, Benyasiedlung"},
-        {"date": "2026-04-18", "time": "10:00 - 13:00",
+        {"date": "2027-04-24", "time": "10:00 - 13:00",
          "place": "Feuerwehrhaus, Karglhaus, Benyasiedlung", "replacement": True},
-        {"date": "2026-05-16", "time": "10:00 - 13:00",
+        {"date": "2027-05-29", "time": "10:00 - 13:00",
          "place": "Feuerwehrhaus, Karglhaus, Benyasiedlung", "replacement": True},
     ],
 }
@@ -185,7 +185,7 @@ def holiday_name(date: dt.date) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--year", type=int, default=2027)
     ap.add_argument("--schedule", type=pathlib.Path, default=pathlib.Path("build/schedule.json"))
     ap.add_argument("--out", type=pathlib.Path, default=None)
     args = ap.parse_args()

@@ -8,9 +8,9 @@ and can be fed directly into Home Assistant:
       sources:
         - name: ics
           args:
-            url: https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_2026.ics
+            url: https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_{%Y}.ics
 
-Usage:  python tools/build_ics.py [--year 2026]
+Usage:  python tools/build_ics.py [--year 2027]
 """
 
 from __future__ import annotations
@@ -65,7 +65,7 @@ def fold(line: str) -> str:
 
 
 def event(uid: str, date: dt.date, summary: str, description: str = "",
-          categories: str = "", stamp: str = "20260101T000000Z") -> list[str]:
+          categories: str = "", stamp: str = "20270101T000000Z") -> list[str]:
     lines = [
         "BEGIN:VEVENT",
         f"UID:{uid}",
@@ -85,7 +85,7 @@ def event(uid: str, date: dt.date, summary: str, description: str = "",
 
 def timed_event(uid: str, date: dt.date, start: str, end: str, summary: str,
                 location: str = "", description: str = "",
-                stamp: str = "20260101T000000Z") -> list[str]:
+                stamp: str = "20270101T000000Z") -> list[str]:
     lines = [
         "BEGIN:VEVENT",
         f"UID:{uid}",
@@ -162,7 +162,7 @@ def build_zone(zone_slug: str, zone: dict, data: dict, stamp: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--year", type=int, default=2027)
     ap.add_argument("--data", type=pathlib.Path, default=None)
     ap.add_argument("--outdir", type=pathlib.Path, default=pathlib.Path("."))
     args = ap.parse_args()

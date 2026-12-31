@@ -25,8 +25,8 @@ column it overlaps - not just to the column of its centre.
 
 Usage
 -----
-    python tools/parse_calendar_pdf.py [--pdf Muellkalender-2026_web.pdf] [--year 2026]
-                                       [--out build/schedule_2026.json]
+    python tools/parse_calendar_pdf.py [--pdf Muellkalender-2027_web.pdf] [--year 2027]
+                                       [--out build/schedule_2027.json]
 
 Dependencies: pdfplumber  (pip install pdfplumber)
 """
@@ -42,7 +42,7 @@ import re
 import sys
 import urllib.request
 
-PDF_URL = "https://voesendorf.gv.at/wp-content/uploads/2021/09/Muellkalender-2026_web.pdf"
+PDF_URL = "https://voesendorf.gv.at/wp-content/uploads/2021/09/Muellkalender-2027_web.pdf"
 
 MONTHS = ["Jänner", "Februar", "März", "April", "Mai", "Juni",
           "Juli", "August", "September", "Oktober", "November", "Dezember"]
@@ -59,6 +59,17 @@ COLOUR2TYPE = {
     "(0.8, 0.6, 1.0)": "RM4",
     "(0.573, 0.816, 0.314)": "Bio",
     "(1.0, 0.851, 0.851)": "HOLIDAY",
+}
+
+# days without collection that are not statutory holidays (the calendar prints
+# them in red on the ASZ page); collections can be shifted to a neighbouring day
+NO_COLLECTION_DAYS = {
+    2026: {"2026-02-17": "Faschingsdienstag", "2026-11-02": "Allerseelen",
+           "2026-11-15": "Leopolditag", "2026-12-24": "Heiliger Abend",
+           "2026-12-31": "Silvester"},
+    2027: {"2027-02-09": "Faschingsdienstag", "2027-11-02": "Allerseelen",
+           "2027-11-15": "Leopolditag", "2027-12-24": "Heiliger Abend",
+           "2027-12-31": "Silvester"},
 }
 
 # the PDF font has a broken ToUnicode map
@@ -138,24 +149,26 @@ def parse(pdf_path: pathlib.Path, year: int) -> dict:
     return zones
 
 
-def validate(zones: dict) -> list[str]:
+def validate(zones: dict, year: int) -> list[str]:
     """Sanity checks that catch the common extraction mistakes."""
     problems = []
     expected = {"RM": 26, "RM4": 13, "Bio": 37}
+    no_collection = [dt.date.fromisoformat(d) for d in NO_COLLECTION_DAYS.get(year, {})]
     for slug, zone in zones.items():
-        holidays = [dt.date.fromisoformat(d) for d in zone["holidays"]]
+        blocked = [dt.date.fromisoformat(d) for d in zone["holidays"]] + no_collection
         for waste, want in expected.items():
             dates = [dt.date.fromisoformat(d) for d in zone["dates"][waste]]
             if len(dates) != want:
                 problems.append(f"{slug}/{waste}: {len(dates)} dates, expected ~{want}")
             # all collections of one type happen on the same weekday - except when a
-            # public holiday pushes the collection by a day (vorverlegt/nachgeholt).
+            # public holiday or a day without collection pushes the collection by a
+            # day (vorverlegt/nachgeholt).
             common = collections.Counter(d.strftime("%a") for d in dates).most_common(1)
             main = common[0][0] if common else None
             for date in dates:
                 if date.strftime("%a") == main:
                     continue
-                if not any(abs((date - h).days) <= 1 for h in holidays):
+                if not any(abs((date - h).days) <= 1 for h in blocked):
                     problems.append(f"{slug}/{waste}: {date} is {date.strftime('%a')} "
                                     f"(usual: {main}) and not next to a holiday")
             gaps = {(b - a).days for a, b in zip(dates, dates[1:])}
@@ -169,7 +182,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pdf", type=pathlib.Path, default=pathlib.Path("build/Muellkalender.pdf"))
     ap.add_argument("--url", default=PDF_URL)
-    ap.add_argument("--year", type=int, default=2026)
+    ap.add_argument("--year", type=int, default=2027)
     ap.add_argument("--out", type=pathlib.Path, default=pathlib.Path("build/schedule.json"))
     args = ap.parse_args()
 
@@ -181,7 +194,7 @@ def main() -> int:
             args.pdf.write_bytes(response.read())
 
     zones = parse(args.pdf, args.year)
-    problems = validate(zones)
+    problems = validate(zones, args.year)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"year": args.year, "zones": zones},
                                    ensure_ascii=False, indent=1), encoding="utf-8")

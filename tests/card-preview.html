@@ -34,6 +34,7 @@
     <button data-zone="oberort">Oberort</button>
     <button data-zone="unterort">Unterort</button>
     <button data-zone="seepark">Seepark</button>
+    <button data-zone="home">Heimatadresse (Home)</button>
     <button data-street="Ortsstraße 71">Ortsstraße (geteilt)</button>
     <button data-street="Anton-Benya-Straße">Anton-Benya-Straße</button>
     <button data-zone="">Alle Bereiche</button>
@@ -58,6 +59,7 @@
     const hassFor = (lang) => ({
       locale: { language: lang },
       language: lang,
+      config: { latitude: 48.11786151255825, longitude: 16.34999266321322 },
       states: {},
       themes: { darkMode: false },
     });

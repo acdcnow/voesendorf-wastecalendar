@@ -89,7 +89,7 @@ kann. Deshalb funktioniert die Karte auch dort, wo ein direktes Einbetten von
   `PLACES` in `tools/fetch_places.py` (z. B. mit `"nominatim": "<Adresse>"`) und führe
   `python tools/fetch_places.py --refresh` aus.
 * **Grünschnittcontainer Seepark/Spitz** ist derzeit nicht enthalten (kein eindeutiger
-  Punkt auffindbar); der „neue Standort“ der Benyasiedlung folgt laut Gemeinde erst 2026.
+  Punkt auffindbar); der „neue Standort“ der Benyasiedlung folgt laut Gemeinde erst 2027.
 * **Grünschnittcontainer Bachgasse**: im PDF steht „Badgasse“, die Gemeinde-Website nennt
   unter Unterort „Schlossplatz/Bachgasse“ – angesetzt ist daher die Bachgasse.
 * Die Positionen stammen aus Straßenmitten bzw. Geocodierung und markieren daher die
@@ -185,7 +185,7 @@ also works where embedding `tile.openstreetmap.org` directly is rejected with
   `python tools/fetch_places.py --refresh`.
 * **Green-waste container Seepark/Spitz** is currently not included (no unambiguous point
   could be found); according to the municipality the "new location" of the Benyasiedlung
-  will only follow in 2026.
+  will only follow in 2027.
 * **Green-waste container Bachgasse**: the PDF says "Badgasse", the municipality website
   lists "Schlossplatz/Bachgasse" under Unterort – so Bachgasse was used.
 * The positions come from street midpoints or geocoding and therefore mark the street, not

@@ -37,7 +37,7 @@ verworfen. Die Aufbereitung passiert deshalb hier im Repository
 
    ```bash
    python -c "from waste_collection_schedule.source.voesendorf_at import Source; \
-              print(Source(zone='oberort', year=2026).fetch()[:3])"
+              print(Source(zone='oberort', year=2027).fetch()[:3])"
    ```
 
 5. Commit + Pull Request mit der Beschreibung:

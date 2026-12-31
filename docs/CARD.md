@@ -33,11 +33,20 @@ type: custom:voesendorf-waste-card
 | Option | Typ | Standard | Bedeutung |
 | --- | --- | --- | --- |
 | `title` | string | `Abfallkalender Vösendorf` | Überschrift der Karte |
-| `zone` | string | `auto` | `auto`, `oberort`, `unterort` oder `seepark` |
+| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort` oder `seepark` |
 | `street` | string | – | Straßenname; wird `zone: auto` verwendet, leitet die Karte das Gebiet daraus ab |
 | `days_ahead` | int | `6` | Zeitfenster für „Nächste Abholungen“ |
 | `show_types` | Liste | `[RM, RM4, Bio]` | Einzelne Abfallarten ausblenden |
 | `show_extras` | bool | `true` | Zusatztermine (ASZ, Sperrmüll, Blumenerde) anzeigen |
+
+`zone: home` leitet das Abfuhrgebiet aus den Koordinaten der Home-Assistant-Home-Adresse
+(`zone.home`, ersatzweise `hass.config.latitude/longitude`) ab: Die Karte prüft, ob der Punkt
+in einer Siedlungsfläche liegt (Seeparksiedlung, Tröber Siedlung, Benyasiedlung), sonst nimmt
+sie die nächstgelegene Straße (bis 300 m Entfernung). Liegt der Punkt außerhalb von
+Vösendorf, zeigt die Karte die Übersicht aller Gebiete. Über die Auswahlfelder lassen sich
+jederzeit andere Gebiete, Straßen oder „Alle Bereiche“ anzeigen (z. B. für andere Adressen);
+diese Auswahl wird im Browser gespeichert und hat Vorrang vor der Home-Adresse. Der Eintrag
+„Heimatadresse (Home)“ in der Gebietsauswahl schaltet zurück.
 
 ### Beispiele
 
@@ -46,6 +55,12 @@ type: custom:voesendorf-waste-card
 type: custom:voesendorf-waste-card
 zone: seepark
 days_ahead: 3
+```
+
+```yaml
+# Gebiet aus der Home-Assistant-Home-Adresse
+type: custom:voesendorf-waste-card
+zone: home
 
 # Straße angeben – das Gebiet wird automatisch erkannt
 type: custom:voesendorf-waste-card
@@ -122,11 +137,19 @@ type: custom:voesendorf-waste-card
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `title` | string | `Abfallkalender Vösendorf` | heading of the card |
-| `zone` | string | `auto` | `auto`, `oberort`, `unterort` or `seepark` |
+| `zone` | string | `auto` | `auto`, `home`, `oberort`, `unterort` or `seepark` |
 | `street` | string | – | street name; with `zone: auto` the card derives the area from it |
 | `days_ahead` | int | `6` | time window for "Next collections" |
 | `show_types` | list | `[RM, RM4, Bio]` | hide individual waste types |
 | `show_extras` | bool | `true` | show the extra dates (recycling centre, bulky waste, compost) |
+
+`zone: home` derives the collection area from the Home Assistant home coordinates
+(`zone.home`, falling back to `hass.config.latitude/longitude`): the card checks whether the
+point lies inside a settlement area (Seeparksiedlung, Tröber Siedlung, Benyasiedlung) and
+otherwise uses the nearest street (up to 300 m). If the point is outside Vösendorf, the card
+shows the overview of all areas. The pickers still let you show other areas, streets or
+"All areas" (e.g. for other addresses); that choice is stored in the browser and takes
+precedence over the home address. The "Home address" entry in the area picker switches back.
 
 ### Examples
 
@@ -135,6 +158,12 @@ type: custom:voesendorf-waste-card
 type: custom:voesendorf-waste-card
 zone: seepark
 days_ahead: 3
+```
+
+```yaml
+# Area from the Home Assistant home address
+type: custom:voesendorf-waste-card
+zone: home
 
 # Give a street – the area is detected automatically
 type: custom:voesendorf-waste-card

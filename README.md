@@ -1,11 +1,11 @@
-# Abfallkalender Vösendorf (Müllabfuhr-Termine 2026)
+# Abfallkalender Vösendorf (Müllabfuhr-Termine 2027)
 
 Aufbereitete Müllabfuhr-Termine der Marktgemeinde **Vösendorf** (2331, Niederösterreich) –
 als ICS-Kalender, JSON-Datensatz und fertige Home-Assistant-Karte mit Terminen,
 Monatsansicht, Straßenauswahl und Zusatzinfos.
 
-**Aktuelle Version:** [v2.0.1](https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.0.1)
-· [Änderungen / Changelog](CHANGELOG.md) · Lovelace-Karte: `voesendorf-waste-card` v2.0.1
+**Aktuelle Version:** [v2.1.0](https://github.com/acdcnow/voesendorf-wastecalendar/releases/tag/v2.1.0)
+· [Änderungen / Changelog](CHANGELOG.md) · Lovelace-Karte: `voesendorf-waste-card` v2.1.0
 
 **Offizielle Quelle:** <https://voesendorf.gv.at/buergerservice/muellkalender/>
 (Müllabfuhrplan als PDF, jeweils im Bereich „Downloads“)
@@ -20,10 +20,10 @@ Monatsansicht, Straßenauswahl und Zusatzinfos.
 
 | Datei | Zweck |
 | --- | --- |
-| `Abfallkalender_Voesendorf_Oberort_2026.ics` | Kalender Abfuhrgebiet **Oberort** (80 Termine) |
-| `Abfallkalender_Voesendorf_Unterort_2026.ics` | Kalender Abfuhrgebiet **Unterort** |
-| `Abfallkalender_Voesendorf_Seepark_2026.ics` | Kalender Abfuhrgebiet **Seepark** |
-| `data/voesendorf_waste_2026.json` | Alle Termine, Straßenlisten, Feiertage, Zusatzinfos |
+| `Abfallkalender_Voesendorf_Oberort_2027.ics` | Kalender Abfuhrgebiet **Oberort** (80 Termine) |
+| `Abfallkalender_Voesendorf_Unterort_2027.ics` | Kalender Abfuhrgebiet **Unterort** |
+| `Abfallkalender_Voesendorf_Seepark_2027.ics` | Kalender Abfuhrgebiet **Seepark** |
+| `data/voesendorf_waste_2027.json` | Alle Termine, Straßenlisten, Feiertage, Zusatzinfos |
 | `data/streets.geojson` | Straßengeometrien je Abfuhrgebiet (OpenStreetMap), Grundlage für die Standort-Ermittlung |
 | `data/places.json` | Standorte von ASZ, Blumenerde-Aktion, Müllinseln und Grünschnittcontainern |
 | `packages/voesendorf_places.yaml` | Fertiges Home-Assistant-Paket, das diese Standorte als Sensoren anlegt |
@@ -32,6 +32,9 @@ Monatsansicht, Straßenauswahl und Zusatzinfos.
 | `docs/CARD.md`, `docs/PLACES.md`, `docs/UPSTREAM.md` | Kartenoptionen, Standorte, Beitrag zur `waste_collection_schedule` |
 | `tools/` | Skripte, mit denen die Daten aus dem PDF erzeugt werden |
 | `waste_collection_schedule/source/voesendorf_at.py` | Quelle für die Integration `waste_collection_schedule` |
+
+Die Dateien des Vorjahres (`*_2026.ics`, `data/voesendorf_waste_2026.json`) bleiben im
+Repository.
 
 ---
 
@@ -71,7 +74,7 @@ Die **Seeparksiedlung** im Südosten: `Seeparkstraße`, `Strandstraße`, `Seeweg
 * `Ortsstraße` und `Schönbrunner Allee` gehören **zu zwei Gebieten**. Die Grenze liegt bei
   der Pizzeria Fontana (Ortsstraße 71). Die Karte stellt diese beiden Straßen daher grau
   dar – im Zweifel bitte bei der Gemeinde nachfragen.
-* Die **Benyasiedlung** (Anton-Benya-Straße) wird im Kalender 2026 auf der Seepark-Seite
+* Die **Benyasiedlung** (Anton-Benya-Straße) wird im Kalender 2027 auf der Seepark-Seite
   geführt (dort nur wegen der Müllinseln), die Gemeinde-Website nennt die
   Anton-Benya-Straße unter **Oberort**. Hier ist sie Oberort zugeordnet.
 * Das **Seepark-Viertel** fehlt auf der Gemeinde-Website noch; die Termine stammen aus dem
@@ -87,7 +90,7 @@ Die ICS-Dateien lassen sich in jeden Kalender-Client einbinden (Home Assistant K
 Google, Apple, Thunderbird). Roh-URL z. B.:
 
 ```
-https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_2026.ics
+https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_2027.ics
 ```
 
 ### Variante B – `waste_collection_schedule` mit der eingebauten ICS-Quelle
@@ -100,11 +103,16 @@ waste_collection_schedule:
   sources:
     - name: ics
       args:
-        url: https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_2026.ics
+        url: https://raw.githubusercontent.com/acdcnow/voesendorf-wastecalendar/main/Abfallkalender_Voesendorf_Oberort_{%Y}.ics
 ```
 
 Für ein anderes Gebiet einfach `Unterort` bzw. `Seepark` im Dateinamen verwenden.
 Über `customize` lassen sich die Einträge umbenennen oder ausblenden.
+
+`{%Y}` ist der Jahresplatzhalter der `ics`-Quelle (ab `waste_collection_schedule` 3.0.0):
+Er wird durch das laufende Jahr ersetzt; im Dezember wird zusätzlich die Datei des
+Folgejahres geladen (falls vorhanden). Wer eine feste Jahresdatei bevorzugt, trägt
+stattdessen z. B. `..._2027.ics` ein.
 
 ### Variante C – `waste_collection_schedule`-Quelle `voesendorf_at`
 
@@ -130,6 +138,9 @@ des laufenden Jahres und braucht **keine Integration**. Sie zeigt:
   durchblätterbar mit den Pfeilen neben dem Monatsnamen,
 * Straßen-Auswahl (wird im Browser gespeichert) – sie sagt dir, welches Abfuhrgebiet zu
   deiner Straße gehört,
+* Abfuhrgebiet aus der **Home-Assistant-Home-Adresse** (`zone: home`): die Karte ordnet
+  die Koordinaten von `zone.home` über die Straßengeometrien dem richtigen Gebiet zu;
+  andere Gebiete oder Straßen lassen sich weiterhin in den Auswahlfeldern wählen,
 * Zusatzinfos (Altstoffsammelzentrum, Sperrmüll, Blumenerde-Aktion) sowie Container und
   Hinweise – alles hinter dem Info-Symbol in der Kopfzeile, damit die Karte klein bleibt.
 
@@ -153,7 +164,7 @@ des laufenden Jahres und braucht **keine Integration**. Sie zeigt:
 
    ```yaml
    type: custom:voesendorf-waste-card
-   zone: oberort           # auto | oberort | unterort | seepark
+   zone: home              # auto | home | oberort | unterort | seepark
    street: Marktstraße     # optional: die Straße bestimmt das Gebiet automatisch
    days_ahead: 6
    ```
@@ -199,11 +210,11 @@ Quellen und Vorbehalte stehen in [`docs/PLACES.md`](docs/PLACES.md).
 
 ## Datenmodell
 
-`data/voesendorf_waste_2026.json`:
+`data/voesendorf_waste_2027.json`:
 
 ```jsonc
 {
-  "year": 2026,
+  "year": 2027,
   "zones": {
     "oberort": {
       "name": "Oberort",
@@ -211,24 +222,25 @@ Quellen und Vorbehalte stehen in [`docs/PLACES.md`](docs/PLACES.md).
       "streets": ["Am Haidegrund", "..."],
       "split_streets": { "Ortsstraße": "Badner Bahn bis Pizzeria Fontana" },
       "dates": {
-        "RM":  ["2026-01-13", "..."],   // Restmüll 14-tägig, 26 Termine
-        "RM4": ["2026-01-13", "..."],   // Restmüll 4-wöchig, 13 Termine
-        "Bio": ["2026-01-14", "..."]    // Biomüll,           37 Termine
+        "RM":  ["2027-01-12", "..."],   // Restmüll 14-tägig, 26 Termine
+        "RM4": ["2027-01-12", "..."],   // Restmüll 4-wöchig, 13 Termine
+        "Bio": ["2027-01-07", "..."]    // Biomüll,           37 Termine
       }
     }
   },
-  "holidays": [ { "date": "2026-01-01", "name": "Neujahr" } ],
+  "holidays": [ { "date": "2027-01-01", "name": "Neujahr" } ],
   "extras": { "asz": {}, "sperrmuell": {}, "blumenerde": {} }
 }
 ```
 
-**Abfuhrrhythmen 2026**
+**Abfuhrrhythmen 2027**
 
 * `RM` – Restmüll alle 2 Wochen (26 Termine im Jahr)
 * `RM4` – Restmüll alle 4 Wochen; fällt immer auf einen `RM`-Tag (13 Termine)
 * `Bio` – Biomüll: 14-tägig im Winter, **wöchentlich von Ende April bis Ende September**
-* Feiertagsverschiebungen sind bereits eingerechnet, z. B. Unterort `06.01. → 07.01.` und
-  `08.12. → 07.12.`, Seepark `25.05. → 26.05.` und `26.10. → 27.10.`
+* Feiertagsverschiebungen sind bereits eingerechnet, z. B. Oberort Biomüll `06.01. → 07.01.`
+  und `08.12. → 09.12.`, Oberort Restmüll `02.11. → 03.11.` (Allerseelen) sowie Seepark
+  Biomüll `26.10. → 27.10.`
 
 ---
 
@@ -237,12 +249,14 @@ Quellen und Vorbehalte stehen in [`docs/PLACES.md`](docs/PLACES.md).
 Voraussetzungen: Python 3.11+ sowie `pip install pypdf pdfplumber`.
 
 ```bash
-python tools/parse_calendar_pdf.py --year 2026      # PDF laden → build/schedule.json
-python tools/build_data.py --year 2026              # + Straßenlisten → data/*.json
-python tools/build_ics.py --year 2026               # → *.ics im Repo-Root
-python tools/fetch_street_geometry.py --year 2026   # OpenStreetMap → data/streets.geojson
+python tools/parse_calendar_pdf.py --year 2027      # PDF laden → build/schedule.json
+python tools/build_data.py --year 2027              # + Straßenlisten → data/*.json
+python tools/build_ics.py --year 2027               # → *.ics im Repo-Root
+python tools/fetch_street_geometry.py --year 2027   # OpenStreetMap → data/streets.geojson
 python tools/fetch_places.py                        # Standorte → data/places.json + packages/
-python tools/build_card.py --year 2026              # → dist/voesendorf-waste-card.js
+python tools/build_card.py --year 2027 --version 2.1.0  # → dist/voesendorf-waste-card.js
+python tests/test_ics.py                            # ICS-Struktur und Terminzahl
+python tests/test_places.py                         # Standorte und Paket
 python tests/test_upstream_source.py                # Gegenprobe der Upstream-Quelle
 ```
 
@@ -258,10 +272,13 @@ allen überdeckten Monatsspalten zugeordnet. Details im Kopf von
 
 Für ein neues Jahr außerdem anzupassen:
 
-* `PDF_URL` in `tools/parse_calendar_pdf.py`
-* `HOLIDAY_NAMES` / `NO_COLLECTION_HINTS` in `tools/build_data.py`
-* ICS-Dateinamen (`<Gebiet>_<Jahr>.ics`), `--year` in allen Aufrufen und `DEFAULT_PDF_URL`
-  in `waste_collection_schedule/source/voesendorf_at.py`
+* `PDF_URL`, `NO_COLLECTION_DAYS` und ggf. die erwarteten Terminzahlen in
+  `tools/parse_calendar_pdf.py`
+* `HOLIDAY_NAMES`, `NO_COLLECTION_HINTS`, `ASZ.closed` und `BLUMENERDE` in
+  `tools/build_data.py`
+* Dateinamen (`<Gebiet>_<Jahr>.ics`), `--year` in allen Aufrufen, `--version` in
+  `tools/build_card.py` sowie `TEST_CASES` in
+  `waste_collection_schedule/source/voesendorf_at.py`
 
 ---
 
@@ -282,17 +299,20 @@ Waste collection dates for the Austrian town of Vösendorf, extracted from the o
 calendar and verified.
 
 * **Calendar files:** use the `.ics` files in the repository root (one per collection area:
-  Oberort, Unterort, Seepark).
+  Oberort, Unterort, Seepark; current year 2027).
 * **Home Assistant:** feed an ICS URL into the built-in `ics` source of
-  `waste_collection_schedule`, or use the prepared source
-  `waste_collection_schedule/source/voesendorf_at.py` (`zone: oberort|unterort|seepark`).
+  `waste_collection_schedule` (use `..._{%Y}.ics` so the year switches automatically), or use
+  the prepared source `waste_collection_schedule/source/voesendorf_at.py`
+  (`zone: oberort|unterort|seepark`).
 * **Custom Lovelace card:** copy `dist/voesendorf-waste-card.js` to `config/www/`, register it
   as a `module` resource and add `type: custom:voesendorf-waste-card` to a dashboard. The card
   bundles the calendar data and shows the next collections, a compact **single-month calendar**
   (pageable), the street/area picker and - in a popup - the containers, notes and extra dates.
+  With `zone: home` it derives the collection area from the Home Assistant home coordinates
+  (`zone.home`); other areas/streets remain selectable in the pickers.
   It needs no integration, **no map** and no external request: version 2.0.0 removed the map
   (no Leaflet, no tiles), so nothing can be blocked and nothing can stay empty.
 * **Built-in map card:** `packages/voesendorf_places.yaml` adds 14 located sensors (recycling
   centre, compost campaign, waste island, green-waste containers), see `docs/PLACES.md`.
-* **Version:** v2.0.1 - see [`CHANGELOG.md`](CHANGELOG.md) (German and English).
+* **Version:** v2.1.0 - see [`CHANGELOG.md`](CHANGELOG.md) (German and English).
 * **Which area is mine?** See the street lists above (`Oberort`, `Unterort`, `Seepark`).
